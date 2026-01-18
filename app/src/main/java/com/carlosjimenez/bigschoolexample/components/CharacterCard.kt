@@ -1,0 +1,164 @@
+package com.carlosjimenez.bigschoolexample.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.carlosjimenez.bigschoolexample.model.Character
+import com.carlosjimenez.bigschoolexample.ui.theme.BigSchoolExampleTheme
+
+@Composable
+fun CharacterCard(
+    character: Character,
+    onFavoriteClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+    ) {
+        Box {
+            Column {
+                // Character Image
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(280.dp)
+                        .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
+                ) {
+                    AsyncImage(
+                        model = character.imageUrl,
+                        contentDescription = character.name,
+                        modifier = Modifier.fillMaxWidth(),
+                        contentScale = ContentScale.Crop,
+                    )
+
+                    // Category Badge
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(12.dp)
+                            .background(
+                                color = Color(0xFFFDD835),
+                                shape = RoundedCornerShape(4.dp),
+                            )
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = character.category.uppercase(),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black,
+                        )
+                    }
+                }
+
+                // Character Info
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                ) {
+                    // Role
+                    Text(
+                        text = character.role.uppercase(),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF2196F3),
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    // Name
+                    Text(
+                        text = character.name,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black,
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // Quote
+                    Text(
+                        text = character.quote,
+                        fontSize = 14.sp,
+                        fontStyle = FontStyle.Italic,
+                        color = Color.Gray,
+                    )
+                }
+            }
+
+            // Favorite Button
+            IconButton(
+                onClick = onFavoriteClick,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(8.dp),
+            ) {
+                Icon(
+                    imageVector = if (character.isFavorite) {
+                        Icons.Filled.Favorite
+                    } else {
+                        Icons.Outlined.FavoriteBorder
+                    },
+                    contentDescription = if (character.isFavorite) {
+                        "Remove from favorites"
+                    } else {
+                        "Add to favorites"
+                    },
+                    tint = if (character.isFavorite) Color.Red else Color.Gray,
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CharacterCardPreview() {
+    val sampleCharacter = Character(
+        id = "1",
+        name = "Homer Simpson",
+        imageUrl = "https://via.placeholder.com/300x400",
+        role = "Safety Inspector",
+        category = "Nuclear Safety",
+        quote = "D'oh!",
+        isFavorite = false,
+    )
+
+    BigSchoolExampleTheme {
+        CharacterCard(
+            character = sampleCharacter,
+            onFavoriteClick = {},
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}
