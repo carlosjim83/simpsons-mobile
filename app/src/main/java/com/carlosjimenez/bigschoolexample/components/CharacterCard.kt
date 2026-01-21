@@ -35,10 +35,12 @@ import com.carlosjimenez.bigschoolexample.ui.theme.BigSchoolExampleTheme
 @Composable
 fun CharacterCard(
     character: Character,
+    onCardClick: () -> Unit,
     onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
+        onClick = onCardClick,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
@@ -159,6 +161,7 @@ fun CharacterCardPreview() {
     BigSchoolExampleTheme {
         CharacterCard(
             character = sampleCharacter,
+            onCardClick = {},
             onFavoriteClick = {},
             modifier = Modifier.padding(16.dp),
         )

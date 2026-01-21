@@ -23,11 +23,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.carlosjimenez.bigschoolexample.components.CategoryFilter
 import com.carlosjimenez.bigschoolexample.components.CategoryFilterChips
 import com.carlosjimenez.bigschoolexample.components.CharacterCard
 import com.carlosjimenez.bigschoolexample.components.SimpsonsTopBar
 import com.carlosjimenez.bigschoolexample.ui.HomeUiState
+import com.carlosjimenez.bigschoolexample.ui.navigation.Screen
+import com.carlosjimenez.bigschoolexample.ui.screens.CharacterDetailScreen
 import com.carlosjimenez.bigschoolexample.ui.theme.BigSchoolExampleTheme
 import com.carlosjimenez.bigschoolexample.ui.viewmodel.CharactersViewModel
 
@@ -40,20 +46,68 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             BigSchoolExampleTheme {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    topBar = {
-                        SimpsonsTopBar(
-                            onMenuClick = { /* TODO: Handle menu click */ },
-                            onSearchClick = { /* TODO: Handle search click */ },
-                            onGridClick = { /* TODO: Handle grid click */ },
-                        )
-                    },
-                ) { innerPadding ->
-                    HomeScreen(
-                        viewModel = viewModel,
-                        modifier = Modifier.padding(innerPadding),
-                    )
+                val navController = rememberNavController()
+                
+                NavHost(
+                    navController = navController,
+                    startDestination = Screen.Home.route,
+                ) {
+                    // Home Screen
+                    composable(Screen.Home.route) {
+                        Scaffold(
+                            modifier = Modifier.fillMaxSize(),
+                            topBar = {
+                                SimpsonsTopBar(
+                                    onMenuClick = { /* TODO: Handle menu click */ },
+                                    onSearchClick = { /* TODO: Handle search click */ },
+                                    onGridClick = { /* TODO: Handle grid click */ },
+                                )
+                            },
+                        ) { innerPadding ->
+                            HomeScreen(
+                                viewModel = viewModel,
+                                navController = navController,
+                                modifier = Modifier.padding(innerPadding),
+                            )
+                        }
+                    }
+                    
+                    // Character Detail Screen
+                    composable(Screen.CharacterDetail.route) { backStackEntry ->
+                        val characterId = backStackEntry.arguments?.getString("characterId")
+                        val uiState by viewModel.uiState.collectAsState()
+                        
+                        // Find character from current state
+                        val character = if (uiState is HomeUiState.Success) {
+                            (uiState as HomeUiState.Success).characters.find { 
+                                it.id == characterId 
+                            }
+                        } else null
+                        
+                        if (character != null) {
+                            CharacterDetailScreen(
+                                character = character,
+                                onBackClick = { navController.popBackStack() },
+                                onFavoriteClick = { /* TODO: Handle favorite */ },
+                            )
+                        } else {
+                            // Error: Character not found
+                            Scaffold { innerPadding ->
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(innerPadding),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center,
+                                ) {
+                                    Text("Character not found")
+                                    Button(onClick = { navController.popBackStack() }) {
+                                        Text("Go Back")
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -63,6 +117,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun HomeScreen(
     viewModel: CharactersViewModel,
+    navController: NavHostController,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -139,6 +194,11 @@ fun HomeScreen(
                     items(filteredCharacters) { character ->
                         CharacterCard(
                             character = character,
+                            onCardClick = {
+                                navController.navigate(
+                                    Screen.CharacterDetail.createRoute(character.id)
+                                )
+                            },
                             onFavoriteClick = {
                                 // TODO: Handle favorite click
                             },
