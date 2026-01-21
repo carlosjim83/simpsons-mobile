@@ -39,6 +39,7 @@ fun CharacterCard(
     onCardClick: () -> Unit,
     onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isCompact: Boolean = false,
 ) {
     Card(
         onClick = onCardClick,
@@ -53,7 +54,7 @@ fun CharacterCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(280.dp)
+                        .height(if (isCompact) 180.dp else 280.dp)
                         .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
                 ) {
                     AsyncImage(
@@ -67,16 +68,16 @@ fun CharacterCard(
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .padding(12.dp)
+                            .padding(8.dp)
                             .background(
                                 color = Color(0xFFFDD835),
                                 shape = RoundedCornerShape(4.dp),
                             )
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                            .padding(horizontal = 6.dp, vertical = 3.dp),
                     ) {
                         Text(
                             text = character.category.uppercase(),
-                            fontSize = 10.sp,
+                            fontSize = if (isCompact) 8.sp else 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.Black,
                         )
@@ -87,14 +88,16 @@ fun CharacterCard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .padding(if (isCompact) 12.dp else 16.dp),
                 ) {
                     // Role
                     Text(
                         text = character.role.uppercase(),
-                        fontSize = 12.sp,
+                        fontSize = if (isCompact) 10.sp else 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFF2196F3),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
 
                     Spacer(modifier = Modifier.height(4.dp))
@@ -102,22 +105,26 @@ fun CharacterCard(
                     // Name
                     Text(
                         text = character.name,
-                        fontSize = 20.sp,
+                        fontSize = if (isCompact) 16.sp else 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.Black,
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    // Quote
-                    Text(
-                        text = character.quote,
-                        fontSize = 14.sp,
-                        fontStyle = FontStyle.Italic,
-                        color = Color.Gray,
-                        maxLines = 3,
+                        maxLines = if (isCompact) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+
+                    if (!isCompact) {
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        // Quote (only in list mode)
+                        Text(
+                            text = character.quote,
+                            fontSize = 14.sp,
+                            fontStyle = FontStyle.Italic,
+                            color = Color.Gray,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
 
@@ -126,7 +133,7 @@ fun CharacterCard(
                 onClick = onFavoriteClick,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(8.dp),
+                    .padding(4.dp),
             ) {
                 Icon(
                     imageVector = if (character.isFavorite) {

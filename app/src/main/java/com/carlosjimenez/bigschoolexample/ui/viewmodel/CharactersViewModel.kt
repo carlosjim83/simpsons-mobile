@@ -14,14 +14,18 @@ import com.carlosjimenez.bigschoolexample.data.network.ConnectivityObserver
 import com.carlosjimenez.bigschoolexample.data.paging.CharactersPagingSource
 import com.carlosjimenez.bigschoolexample.data.repository.CharactersRepository
 import com.carlosjimenez.bigschoolexample.data.repository.FavoritesRepository
+import com.carlosjimenez.bigschoolexample.data.repository.PreferencesRepository
 import com.carlosjimenez.bigschoolexample.model.Character
+import com.carlosjimenez.bigschoolexample.ui.ViewMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -34,6 +38,7 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
     
     private val repository = CharactersRepository()
     private val favoritesRepository = FavoritesRepository(application)
+    private val preferencesRepository = PreferencesRepository(application)
     private val connectivityObserver = ConnectivityObserver(application)
     
     private val _selectedCategory = MutableStateFlow("all")
@@ -47,6 +52,16 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
     
     private val _favoriteCharacters = MutableStateFlow<List<Character>>(emptyList())
     val favoriteCharacters: StateFlow<List<Character>> = _favoriteCharacters.asStateFlow()
+    
+    /**
+     * View mode (LIST or GRID) from DataStore
+     */
+    val viewMode: StateFlow<ViewMode> = preferencesRepository.viewModeFlow
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = ViewMode.LIST
+        )
 
     /**
      * Base Paging Flow (reloads when category changes)
@@ -167,6 +182,15 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
      */
     fun clearSearch() {
         _searchQuery.value = ""
+    }
+    
+    /**
+     * Toggle view mode between LIST and GRID
+     */
+    fun toggleViewMode() {
+        viewModelScope.launch {
+            preferencesRepository.toggleViewMode()
+        }
     }
 
     /**

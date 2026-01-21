@@ -3,9 +3,10 @@ package com.carlosjimenez.bigschoolexample.components
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ViewList
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import com.carlosjimenez.bigschoolexample.ui.ViewMode
 import com.carlosjimenez.bigschoolexample.ui.theme.BigSchoolExampleTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -28,11 +30,12 @@ fun SimpsonsTopBar(
     modifier: Modifier = Modifier,
     isSearching: Boolean = false,
     searchQuery: String = "",
+    viewMode: ViewMode = ViewMode.LIST,
     onSearchQueryChange: (String) -> Unit = {},
     onMenuClick: () -> Unit = {},
     onSearchClick: () -> Unit = {},
     onSearchClose: () -> Unit = {},
-    onGridClick: () -> Unit = {},
+    onViewModeToggle: () -> Unit = {},
 ) {
     TopAppBar(
         modifier = modifier,
@@ -94,10 +97,18 @@ fun SimpsonsTopBar(
                         contentDescription = "Search",
                     )
                 }
-                IconButton(onClick = onGridClick) {
+                IconButton(onClick = onViewModeToggle) {
                     Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = "More options",
+                        imageVector = if (viewMode == ViewMode.LIST) {
+                            Icons.Default.GridView  // Grid icon (proper grid view icon)
+                        } else {
+                            Icons.Default.ViewList  // List icon (proper list view icon)
+                        },
+                        contentDescription = if (viewMode == ViewMode.LIST) {
+                            "Switch to grid view"
+                        } else {
+                            "Switch to list view"
+                        },
                     )
                 }
             }

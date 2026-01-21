@@ -84,6 +84,7 @@ class MainActivity : ComponentActivity() {
                         composable(Screen.Home.route) {
                             var isSearching by remember { mutableStateOf(false) }
                             val searchQuery by viewModel.searchQuery.collectAsState()
+                            val viewMode by viewModel.viewMode.collectAsState()
                             
                             Scaffold(
                                 topBar = {
@@ -97,7 +98,8 @@ class MainActivity : ComponentActivity() {
                                             isSearching = false
                                             viewModel.clearSearch()
                                         },
-                                        onGridClick = { /* TODO: Handle grid click */ },
+                                        viewMode = viewMode,
+                                        onViewModeToggle = { viewModel.toggleViewMode() },
                                     )
                                 },
                             ) { padding ->
@@ -113,13 +115,15 @@ class MainActivity : ComponentActivity() {
                         // Favorites Screen
                         composable(Screen.Favorites.route) {
                             val favoriteCharacters by viewModel.favoriteCharacters.collectAsState()
+                            val viewMode by viewModel.viewMode.collectAsState()
 
                             Scaffold(
                                 topBar = {
                                     SimpsonsTopBar(
                                         onMenuClick = { /* TODO: Handle menu click */ },
                                         onSearchClick = { /* TODO: Handle search click */ },
-                                        onGridClick = { /* TODO: Handle grid click */ },
+                                        viewMode = viewMode,
+                                        onViewModeToggle = { viewModel.toggleViewMode() },
                                     )
                                 },
                             ) { padding ->
@@ -129,6 +133,7 @@ class MainActivity : ComponentActivity() {
                                     onFavoriteClick = { characterId ->
                                         viewModel.toggleFavorite(characterId)
                                     },
+                                    viewMode = viewMode,
                                     modifier = Modifier.padding(padding),
                                 )
                             }
