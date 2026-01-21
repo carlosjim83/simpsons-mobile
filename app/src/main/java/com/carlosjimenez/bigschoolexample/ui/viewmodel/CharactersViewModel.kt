@@ -1,6 +1,7 @@
 package com.carlosjimenez.bigschoolexample.ui.viewmodel
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlosjimenez.bigschoolexample.data.network.ConnectivityObserver
@@ -72,9 +73,19 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
      * 
      * Checks connectivity before making API call
      */
-    fun loadCharacters(page: Int = 1) {
+    fun loadCharacters(page: Int = 1, isRefresh: Boolean = false) {
         viewModelScope.launch {
-            _uiState.value = HomeUiState.Loading
+            // Show appropriate loading state
+            if (isRefresh) {
+                val currentState = _uiState.value
+                if (currentState is HomeUiState.Success) {
+                    _uiState.value = currentState.copy(isRefreshing = true)
+                } else {
+                    _uiState.value = HomeUiState.Loading
+                }
+            } else {
+                _uiState.value = HomeUiState.Loading
+            }
             
             // Check connectivity first
             if (!connectivityObserver.isConnected()) {
@@ -94,6 +105,9 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
                 _uiState.value = HomeUiState.Success(
                     characters = charactersWithFavorites,
                     selectedCategory = _selectedCategory.value,
+                    currentPage = page,
+                    hasMorePages = characters.size >= 20, // API returns 20 per page
+                    isRefreshing = false,
                 )
             } catch (e: IOException) {
                 _uiState.value = HomeUiState.Error(
@@ -107,6 +121,60 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
                 )
             }
         }
+    }
+    
+    /**
+     * Load more characters (pagination)
+     */
+    fun loadMoreCharacters() {
+        val currentState = _uiState.value
+        if (currentState !is HomeUiState.Success) return
+        if (currentState.isLoadingMore) return // Already loading
+        if (!currentState.hasMorePages) return // No more pages
+        
+        viewModelScope.launch {
+            // Set loading more flag
+            _uiState.value = currentState.copy(isLoadingMore = true)
+            
+            // Check connectivity
+            if (!connectivityObserver.isConnected()) {
+                _uiState.value = currentState.copy(isLoadingMore = false)
+                return@launch
+            }
+            
+            try {
+                val nextPage = currentState.currentPage + 1
+                val newCharacters = repository.getCharacters(nextPage)
+                
+                // Mark favorites
+                val newCharactersWithFavorites = newCharacters.map { character ->
+                    character.copy(isFavorite = _favoriteIds.value.contains(character.id))
+                }
+                
+                // Append to existing list
+                val allCharacters = currentState.characters + newCharactersWithFavorites
+                
+                _uiState.value = currentState.copy(
+                    characters = allCharacters,
+                    currentPage = nextPage,
+                    hasMorePages = newCharacters.size >= 20,
+                    isLoadingMore = false,
+                )
+            } catch (e: Exception) {
+                // Silent fail for pagination errors
+                _uiState.value = currentState.copy(
+                    isLoadingMore = false,
+                    hasMorePages = false,
+                )
+            }
+        }
+    }
+    
+    /**
+     * Refresh characters (pull to refresh)
+     */
+    fun refreshCharacters() {
+        loadCharacters(page = 1, isRefresh = true)
     }
 
     /**

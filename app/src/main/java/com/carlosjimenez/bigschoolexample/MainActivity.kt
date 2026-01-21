@@ -11,14 +11,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,6 +36,7 @@ import androidx.navigation.compose.rememberNavController
 import com.carlosjimenez.bigschoolexample.components.CategoryFilter
 import com.carlosjimenez.bigschoolexample.components.CategoryFilterChips
 import com.carlosjimenez.bigschoolexample.components.CharacterCard
+import com.carlosjimenez.bigschoolexample.components.LoadingItem
 import com.carlosjimenez.bigschoolexample.components.SimpsonsBottomNavigationBar
 import com.carlosjimenez.bigschoolexample.components.SimpsonsTopBar
 import com.carlosjimenez.bigschoolexample.ui.HomeUiState
@@ -173,6 +179,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun HomeScreen(
         viewModel: CharactersViewModel,
@@ -181,6 +188,7 @@ class MainActivity : ComponentActivity() {
     ) {
         val uiState by viewModel.uiState.collectAsState()
         val selectedCategory by viewModel.selectedCategory.collectAsState()
+        val lazyListState = rememberLazyListState()
 
         val categories = listOf(
             CategoryFilter("all", "All"),
@@ -246,24 +254,62 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    // Character List
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    // Pull to refresh wrapper
+                    PullToRefreshBox(
+                        isRefreshing = state.isRefreshing,
+                        onRefresh = { viewModel.refreshCharacters() },
                     ) {
-                        items(filteredCharacters) { character ->
-                            CharacterCard(
-                                character = character,
-                                onCardClick = {
-                                    navController.navigate(
-                                        Screen.CharacterDetail.createRoute(character.id)
-                                    )
-                                },
-                                onFavoriteClick = {
-                                    viewModel.toggleFavorite(character.id)
-                                },
-                            )
+                        // Character List with infinite scroll
+                        LazyColumn(
+                            state = lazyListState,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            items(
+                                count = filteredCharacters.size,
+                                key = { index -> filteredCharacters[index].id }
+                            ) { index ->
+                                CharacterCard(
+                                    character = filteredCharacters[index],
+                                    onCardClick = {
+                                        navController.navigate(
+                                            Screen.CharacterDetail.createRoute(filteredCharacters[index].id)
+                                        )
+                                    },
+                                    onFavoriteClick = {
+                                        viewModel.toggleFavorite(filteredCharacters[index].id)
+                                    },
+                                )
+                            }
+
+                            // Loading more indicator
+                            if (state.isLoadingMore) {
+                                item {
+                                    LoadingItem()
+                                }
+                            }
+                        }
+
+                        // Detect when user reaches end of list
+                        val shouldLoadMore = remember {
+                            derivedStateOf {
+                                val lastVisibleIndex =
+                                    lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+                                        ?: 0
+                                val totalItems = filteredCharacters.size
+
+                                // Trigger load more when we're 3 items from the end
+                                lastVisibleIndex >= totalItems - 3 &&
+                                        !state.isLoadingMore &&
+                                        state.hasMorePages
+                            }
+                        }
+
+                        LaunchedEffect(shouldLoadMore.value) {
+                            if (shouldLoadMore.value) {
+                                viewModel.loadMoreCharacters()
+                            }
                         }
                     }
                 }

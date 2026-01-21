@@ -19,6 +19,10 @@ sealed interface HomeUiState {
     data class Success(
         val characters: List<Character>,
         val selectedCategory: String = "all",
+        val currentPage: Int = 1,
+        val isLoadingMore: Boolean = false,
+        val hasMorePages: Boolean = true,
+        val isRefreshing: Boolean = false,
     ) : HomeUiState
     
     /**
