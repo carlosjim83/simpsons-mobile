@@ -9,35 +9,74 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+// Simpsons Light Color Scheme
+private val SimpsonsLightColorScheme = lightColorScheme(
+    primary = SimpsonsYellow,
+    onPrimary = SimpsonsBlack,
+    primaryContainer = SimpsonsYellow.copy(alpha = 0.3f),
+    onPrimaryContainer = SimpsonsBlack,
+    
+    secondary = SimpsonsBlue,
+    onSecondary = Color.White,
+    secondaryContainer = SimpsonsBlue.copy(alpha = 0.3f),
+    onSecondaryContainer = SimpsonsBlack,
+    
+    tertiary = SimpsonsBlue,
+    onTertiary = Color.White,
+    
+    background = SimpsonsWhite,
+    onBackground = SimpsonsBlack,
+    
+    surface = SimpsonsWhite,
+    onSurface = SimpsonsBlack,
+    
+    surfaceVariant = SimpsonsLightGray,
+    onSurfaceVariant = SimpsonsDarkGray,
+    
+    error = Color(0xFFB00020),
+    onError = Color.White,
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+// Simpsons Dark Color Scheme
+private val SimpsonsDarkColorScheme = darkColorScheme(
+    primary = SimpsonsDarkYellow,
+    onPrimary = SimpsonsBlack,
+    primaryContainer = SimpsonsDarkYellow.copy(alpha = 0.3f),
+    onPrimaryContainer = Color.White,
+    
+    secondary = SimpsonsDarkBlue,
+    onSecondary = SimpsonsBlack,
+    secondaryContainer = SimpsonsDarkBlue.copy(alpha = 0.3f),
+    onSecondaryContainer = Color.White,
+    
+    tertiary = SimpsonsDarkBlue,
+    onTertiary = SimpsonsBlack,
+    
+    background = SimpsonsDarkBackground,
+    onBackground = Color.White,
+    
+    surface = SimpsonsDarkSurface,
+    onSurface = Color.White,
+    
+    surfaceVariant = SimpsonsDarkGray,
+    onSurfaceVariant = Color.White.copy(alpha = 0.7f),
+    
+    error = Color(0xFFCF6679),
+    onError = SimpsonsBlack,
 )
 
 @Composable
 fun BigSchoolExampleTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    // Dynamic color disabled for custom Simpsons theme
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -45,9 +84,17 @@ fun BigSchoolExampleTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        darkTheme -> SimpsonsDarkColorScheme
+        else -> SimpsonsLightColorScheme
+    }
+    
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            window.statusBarColor = colorScheme.background.toArgb()
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+        }
     }
 
     MaterialTheme(

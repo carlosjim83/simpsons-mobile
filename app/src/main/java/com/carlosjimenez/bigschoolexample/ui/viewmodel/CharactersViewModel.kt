@@ -62,6 +62,16 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = ViewMode.LIST
         )
+    
+    /**
+     * Dark mode state from DataStore
+     */
+    val isDarkMode: StateFlow<Boolean> = preferencesRepository.isDarkModeFlow
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false
+        )
 
     /**
      * Base Paging Flow (reloads when category changes)
@@ -190,6 +200,15 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
     fun toggleViewMode() {
         viewModelScope.launch {
             preferencesRepository.toggleViewMode()
+        }
+    }
+    
+    /**
+     * Toggle dark mode
+     */
+    fun toggleDarkMode() {
+        viewModelScope.launch {
+            preferencesRepository.toggleDarkMode()
         }
     }
 

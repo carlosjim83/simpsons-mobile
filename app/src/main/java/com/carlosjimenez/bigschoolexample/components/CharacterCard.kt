@@ -46,7 +46,7 @@ fun CharacterCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Box {
             Column {
@@ -70,7 +70,7 @@ fun CharacterCard(
                             .align(Alignment.TopEnd)
                             .padding(8.dp)
                             .background(
-                                color = Color(0xFFFDD835),
+                                color = MaterialTheme.colorScheme.primary,
                                 shape = RoundedCornerShape(4.dp),
                             )
                             .padding(horizontal = 6.dp, vertical = 3.dp),
@@ -79,7 +79,7 @@ fun CharacterCard(
                             text = character.category.uppercase(),
                             fontSize = if (isCompact) 8.sp else 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.Black,
+                            color = MaterialTheme.colorScheme.onPrimary,
                         )
                     }
                 }
@@ -95,7 +95,7 @@ fun CharacterCard(
                         text = character.role.uppercase(),
                         fontSize = if (isCompact) 10.sp else 12.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF2196F3),
+                        color = MaterialTheme.colorScheme.secondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -107,7 +107,7 @@ fun CharacterCard(
                         text = character.name,
                         fontSize = if (isCompact) 16.sp else 20.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.Black,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = if (isCompact) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -120,7 +120,7 @@ fun CharacterCard(
                             text = character.quote,
                             fontSize = 14.sp,
                             fontStyle = FontStyle.Italic,
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
                         )

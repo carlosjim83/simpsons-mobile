@@ -13,13 +13,14 @@ import kotlinx.coroutines.flow.map
 /**
  * Repository for UI preferences
  * 
- * Stores user preferences like view mode (list/grid)
+ * Stores user preferences like view mode (list/grid) and dark mode
  */
 class PreferencesRepository(private val context: Context) {
     
     companion object {
         private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "ui_preferences")
         private val VIEW_MODE_IS_GRID = booleanPreferencesKey("view_mode_is_grid")
+        private val IS_DARK_MODE = booleanPreferencesKey("is_dark_mode")
     }
     
     /**
@@ -28,6 +29,13 @@ class PreferencesRepository(private val context: Context) {
     val viewModeFlow: Flow<ViewMode> = context.dataStore.data.map { preferences ->
         val isGrid = preferences[VIEW_MODE_IS_GRID] ?: false
         if (isGrid) ViewMode.GRID else ViewMode.LIST
+    }
+    
+    /**
+     * Flow of current dark mode state
+     */
+    val isDarkModeFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[IS_DARK_MODE] ?: false
     }
     
     /**
@@ -46,6 +54,25 @@ class PreferencesRepository(private val context: Context) {
     suspend fun setViewMode(viewMode: ViewMode) {
         context.dataStore.edit { preferences ->
             preferences[VIEW_MODE_IS_GRID] = (viewMode == ViewMode.GRID)
+        }
+    }
+    
+    /**
+     * Toggle dark mode
+     */
+    suspend fun toggleDarkMode() {
+        context.dataStore.edit { preferences ->
+            val currentDarkMode = preferences[IS_DARK_MODE] ?: false
+            preferences[IS_DARK_MODE] = !currentDarkMode
+        }
+    }
+    
+    /**
+     * Set dark mode explicitly
+     */
+    suspend fun setDarkMode(isDark: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[IS_DARK_MODE] = isDark
         }
     }
 }
