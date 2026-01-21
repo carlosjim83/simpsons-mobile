@@ -14,17 +14,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -128,7 +125,11 @@ class MainActivity : ComponentActivity() {
                         // Character Detail Screen
                         composable(Screen.CharacterDetail.route) { backStackEntry ->
                             val characterId = backStackEntry.arguments?.getString("characterId")
-                            var character by remember { androidx.compose.runtime.mutableStateOf<Character?>(null) }
+                            var character by remember {
+                                androidx.compose.runtime.mutableStateOf<Character?>(
+                                    null
+                                )
+                            }
                             var isLoading by remember { androidx.compose.runtime.mutableStateOf(true) }
 
                             // Load character by ID
@@ -148,6 +149,7 @@ class MainActivity : ComponentActivity() {
                                         CircularProgressIndicator(color = Color(0xFFFDD835))
                                     }
                                 }
+
                                 character != null -> {
                                     CharacterDetailScreen(
                                         character = character!!,
@@ -155,6 +157,7 @@ class MainActivity : ComponentActivity() {
                                         onFavoriteClick = { viewModel.toggleFavorite(character!!.id) },
                                     )
                                 }
+
                                 else -> {
                                     // Error: Character not found
                                     Scaffold { innerPadding ->

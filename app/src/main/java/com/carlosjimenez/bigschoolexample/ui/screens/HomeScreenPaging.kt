@@ -112,15 +112,7 @@ fun HomeScreenPaging(
 
             // Success - show list
             else -> {
-                // Filter characters by category (locally)
-                val filteredItems = if (selectedCategory == "all") {
-                    pagingItems
-                } else {
-                    // NOTE: Local filtering with Paging is tricky
-                    // For now, we show all items (filtering happens in compose)
-                    pagingItems
-                }
-
+                // Characters are already filtered by ViewModel (no gaps!)
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(16.dp),
@@ -132,24 +124,18 @@ fun HomeScreenPaging(
                     ) { index ->
                         val character = pagingItems[index]
                         
-                        // Apply category filter
                         if (character != null) {
-                            val shouldShow = selectedCategory == "all" || 
-                                           character.category.equals(selectedCategory, ignoreCase = true)
-                            
-                            if (shouldShow) {
-                                CharacterCard(
-                                    character = character,
-                                    onCardClick = {
-                                        navController.navigate(
-                                            Screen.CharacterDetail.createRoute(character.id)
-                                        )
-                                    },
-                                    onFavoriteClick = {
-                                        viewModel.toggleFavorite(character.id)
-                                    },
-                                )
-                            }
+                            CharacterCard(
+                                character = character,
+                                onCardClick = {
+                                    navController.navigate(
+                                        Screen.CharacterDetail.createRoute(character.id)
+                                    )
+                                },
+                                onFavoriteClick = {
+                                    viewModel.toggleFavorite(character.id)
+                                },
+                            )
                         }
                     }
 

@@ -65,12 +65,22 @@ private fun CharacterDto.toCharacter(apiService: SimpsonsApiService): Character 
     // Select first phrase or use occupation as fallback
     val quote = phrases.firstOrNull() ?: occupation
     
-    // Determine category based on occupation (simple heuristic)
+    // Determine category based on name and occupation
+    // Priority: Family (by name) > School > Neighbors
     val category = when {
+        name.contains("Simpson", ignoreCase = true) -> "Family"  // ← PRIMERO: Homer, Marge, Bart, Lisa, Maggie
         occupation.contains("Student", ignoreCase = true) -> "School"
-        occupation.contains("Nuclear", ignoreCase = true) || 
-        occupation.contains("Safety Inspector", ignoreCase = true) -> "Nuclear Safety"
-        name.contains("Simpson", ignoreCase = true) -> "Family"
+        occupation.contains("Teacher", ignoreCase = true) -> "School"
+        occupation.contains("Principal", ignoreCase = true) -> "School"
+        occupation.contains("Neighbor", ignoreCase = true) -> "Neighbors"
+        occupation.contains("Flanders", ignoreCase = true) -> "Neighbors"
+        name.contains("Flanders", ignoreCase = true) -> "Neighbors"  // Ned, Maude, Rod, Todd
+        name.contains("Wiggum", ignoreCase = true) -> "Neighbors"
+        name.contains("Krusty", ignoreCase = true) -> "Neighbors"
+        name.contains("Apu", ignoreCase = true) -> "Neighbors"
+        name.contains("Moe", ignoreCase = true) -> "Neighbors"
+        name.contains("Barney", ignoreCase = true) -> "Neighbors"
+        name.contains("Skinner", ignoreCase = true) -> "School"
         else -> "Neighbors"
     }
     

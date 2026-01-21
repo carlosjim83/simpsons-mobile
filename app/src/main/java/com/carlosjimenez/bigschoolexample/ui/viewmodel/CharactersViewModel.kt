@@ -8,6 +8,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import androidx.paging.filter
 import androidx.paging.map
 import com.carlosjimenez.bigschoolexample.data.network.ConnectivityObserver
 import com.carlosjimenez.bigschoolexample.data.paging.CharactersPagingSource
@@ -18,6 +19,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -43,34 +46,49 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
     val favoriteCharacters: StateFlow<List<Character>> = _favoriteCharacters.asStateFlow()
 
     /**
-     * PagingData Flow for characters
-     * 
-     * This is THE MAGIC of Paging 3:
-     * - Automatically loads pages as user scrolls
-     * - Handles loading states (Loading, Error, NotLoading)
-     * - Manages memory (drops old pages)
-     * - cachedIn(viewModelScope) keeps data across config changes
+     * Base Paging Flow (reloads when category changes)
      */
-    val charactersPagingFlow: Flow<PagingData<Character>> = Pager(
-        config = PagingConfig(
-            pageSize = 20,                    // Items per page (matches API)
-            prefetchDistance = 5,             // Load next page when 5 items away from end
-            enablePlaceholders = false,       // Don't show placeholders for unloaded items
-            initialLoadSize = 20,             // First load size
-            maxSize = 200,                    // Max items in memory (drops old ones)
-        ),
-        pagingSourceFactory = {
-            Log.d("CharactersViewModel", "🔄 Creating new PagingSource")
-            CharactersPagingSource(repository)
-        }
-    ).flow
-        .map { pagingData ->
-            // Map characters to add favorite status
-            pagingData.map { character ->
-                character.copy(isFavorite = _favoriteIds.value.contains(character.id))
+    private val basePagingFlow: Flow<PagingData<Character>> = _selectedCategory
+        .flatMapLatest { category ->
+            Log.d("CharactersViewModel", "🔄 Category changed to: $category - Creating new PagingSource")
+            Pager(
+                config = PagingConfig(
+                    pageSize = 20,
+                    prefetchDistance = 5,
+                    enablePlaceholders = false,
+                    initialLoadSize = 20,
+                    maxSize = 200,
+                ),
+                pagingSourceFactory = {
+                    CharactersPagingSource(repository)
+                }
+            ).flow.map { pagingData ->
+                // Filter by category (without gaps)
+                pagingData.filter { character ->
+                    category == "all" || character.category.equals(category, ignoreCase = true)
+                }
             }
         }
-        .cachedIn(viewModelScope)  // Cache data across config changes
+        .cachedIn(viewModelScope)
+
+    /**
+     * Final Paging Flow (updates favorite status reactively)
+     * 
+     * This is THE MAGIC of Paging 3:
+     * - Category changes → reloads data (flatMapLatest)
+     * - Favorite changes → only updates isFavorite flag (map, no reload)
+     * - Filters by selected category WITHOUT leaving gaps
+     * - Updates favorite status reactively WITHOUT full reload
+     */
+    val charactersPagingFlow: Flow<PagingData<Character>> = combine(
+        basePagingFlow,
+        _favoriteIds
+    ) { pagingData, favorites ->
+        Log.d("CharactersViewModel", "💛 Favorites updated: ${favorites.size} favorites")
+        pagingData.map { character ->
+            character.copy(isFavorite = favorites.contains(character.id))
+        }
+    }
 
     init {
         observeFavorites()
