@@ -37,6 +37,23 @@ class CharactersRepository(
         val dto = apiService.getCharacter(id)
         return dto.toCharacter(apiService)
     }
+    
+    /**
+     * Load multiple characters by IDs (for favorites)
+     * 
+     * @param ids List of character IDs
+     * @return List of characters
+     */
+    suspend fun getCharactersByIds(ids: List<String>): List<Character> {
+        return ids.mapNotNull { id ->
+            try {
+                getCharacter(id.toInt())
+            } catch (e: Exception) {
+                // Skip characters that fail to load
+                null
+            }
+        }
+    }
 }
 
 /**
