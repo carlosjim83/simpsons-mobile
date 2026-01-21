@@ -13,7 +13,9 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,8 +40,9 @@ import com.carlosjimenez.bigschoolexample.ui.viewmodel.CharactersViewModel
  *
  * Displays infinite scrolling list of Simpsons characters
  * Uses AndroidX Paging 3 for professional pagination
- * Includes search functionality
+ * Includes search functionality and pull-to-refresh
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreenPaging(
     viewModel: CharactersViewModel,
@@ -53,6 +56,9 @@ fun HomeScreenPaging(
     val selectedCategory by viewModel.selectedCategory.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val viewMode by viewModel.viewMode.collectAsState()
+
+    // Pull-to-refresh state
+    val isRefreshing = pagingItems.loadState.refresh is LoadState.Loading
 
     val categories = listOf(
         CategoryFilter("all", "All"),
@@ -75,8 +81,14 @@ fun HomeScreenPaging(
             )
         }
 
-        // Handle different load states
-        when {
+        // Pull-to-Refresh wrapper
+        PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = { pagingItems.refresh() },
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            // Handle different load states
+            when {
                 // Initial loading (first page)
                 pagingItems.loadState.refresh is LoadState.Loading -> {
                     Box(
@@ -302,10 +314,11 @@ fun HomeScreenPaging(
                                             }
                                         }
                                     }
-                                }
-                            }
+                                }  // End PullToRefreshBox
+                            }  // End Column
                         }
                     }
+                }
             }
         }
     }
