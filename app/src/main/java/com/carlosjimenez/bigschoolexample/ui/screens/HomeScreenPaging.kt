@@ -32,19 +32,23 @@ import com.carlosjimenez.bigschoolexample.ui.viewmodel.CharactersViewModel
 
 /**
  * Home Screen - POWERED BY PAGING 3
- * 
+ *
  * Displays infinite scrolling list of Simpsons characters
  * Uses AndroidX Paging 3 for professional pagination
+ * Includes search functionality
  */
 @Composable
 fun HomeScreenPaging(
     viewModel: CharactersViewModel,
     navController: NavHostController,
     modifier: Modifier = Modifier,
+    isSearching: Boolean = false,
+    onSearchActiveChange: (Boolean) -> Unit = {},
 ) {
     // Collect Paging data
     val pagingItems = viewModel.charactersPagingFlow.collectAsLazyPagingItems()
     val selectedCategory by viewModel.selectedCategory.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsState()
 
     val categories = listOf(
         CategoryFilter("all", "All"),
@@ -58,127 +62,156 @@ fun HomeScreenPaging(
             .fillMaxSize()
             .background(Color.White)
     ) {
-        // Category filters
-        CategoryFilterChips(
-            categories = categories,
-            selectedCategoryId = selectedCategory,
-            onCategorySelected = { viewModel.setCategory(it) },
-        )
+        // Only show category filters when NOT searching
+        if (!isSearching) {
+            CategoryFilterChips(
+                categories = categories,
+                selectedCategoryId = selectedCategory,
+                onCategorySelected = { viewModel.setCategory(it) },
+            )
+        }
 
         // Handle different load states
         when {
-            // Initial loading (first page)
-            pagingItems.loadState.refresh is LoadState.Loading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
+                // Initial loading (first page)
+                pagingItems.loadState.refresh is LoadState.Loading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = Color(0xFFFDD835))
-                        Text(
-                            text = "Loading characters...",
-                            modifier = Modifier.padding(top = 16.dp),
-                        )
-                    }
-                }
-            }
-
-            // Initial error
-            pagingItems.loadState.refresh is LoadState.Error -> {
-                val error = (pagingItems.loadState.refresh as LoadState.Error).error
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Text(
-                            text = "Error: ${error.message}",
-                            color = Color.Red,
-                            modifier = Modifier.padding(bottom = 16.dp),
-                        )
-                        Button(onClick = { pagingItems.retry() }) {
-                            Text("Retry")
-                        }
-                    }
-                }
-            }
-
-            // Success - show list
-            else -> {
-                // Characters are already filtered by ViewModel (no gaps!)
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    items(
-                        count = pagingItems.itemCount,
-                        key = pagingItems.itemKey { it.id }
-                    ) { index ->
-                        val character = pagingItems[index]
-                        
-                        if (character != null) {
-                            CharacterCard(
-                                character = character,
-                                onCardClick = {
-                                    navController.navigate(
-                                        Screen.CharacterDetail.createRoute(character.id)
-                                    )
-                                },
-                                onFavoriteClick = {
-                                    viewModel.toggleFavorite(character.id)
-                                },
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            CircularProgressIndicator(color = Color(0xFFFDD835))
+                            Text(
+                                text = "Loading characters...",
+                                modifier = Modifier.padding(top = 16.dp),
                             )
                         }
                     }
+                }
 
-                    // Loading more (pagination)
-                    when (pagingItems.loadState.append) {
-                        is LoadState.Loading -> {
-                            item {
-                                LoadingItem()
+                // Initial error
+                pagingItems.loadState.refresh is LoadState.Error -> {
+                    val error = (pagingItems.loadState.refresh as LoadState.Error).error
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Text(
+                                text = "Error: ${error.message}",
+                                color = Color.Red,
+                                modifier = Modifier.padding(bottom = 16.dp),
+                            )
+                            Button(onClick = { pagingItems.retry() }) {
+                                Text("Retry")
                             }
                         }
-                        is LoadState.Error -> {
-                            item {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Text(
-                                        text = "Error loading more",
-                                        color = Color.Red,
-                                        modifier = Modifier.padding(bottom = 8.dp)
+                    }
+                }
+
+                // Success - show list
+                else -> {
+                    // Empty state when no results (especially for search)
+                    if (pagingItems.itemCount == 0 &&
+                        pagingItems.loadState.refresh is LoadState.NotLoading
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                Text(
+                                    text = if (searchQuery.isNotBlank()) {
+                                        "🔍 No characters found for \"$searchQuery\""
+                                    } else {
+                                        "No characters available"
+                                    },
+                                    color = Color.Gray,
+                                    modifier = Modifier.padding(16.dp),
+                                )
+                            }
+                        }
+                    } else {
+                        // Characters are already filtered by ViewModel (no gaps!)
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            items(
+                                count = pagingItems.itemCount,
+                                key = pagingItems.itemKey { it.id }
+                            ) { index ->
+                                val character = pagingItems[index]
+
+                                if (character != null) {
+                                    CharacterCard(
+                                        character = character,
+                                        onCardClick = {
+                                            navController.navigate(
+                                                Screen.CharacterDetail.createRoute(character.id)
+                                            )
+                                        },
+                                        onFavoriteClick = {
+                                            viewModel.toggleFavorite(character.id)
+                                        },
                                     )
-                                    Button(onClick = { pagingItems.retry() }) {
-                                        Text("Retry")
-                                    }
                                 }
                             }
-                        }
-                        is LoadState.NotLoading -> {
-                            // No more pages - optionally show end message
-                            if (pagingItems.loadState.append.endOfPaginationReached && pagingItems.itemCount > 0) {
-                                item {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = "🎉 That's all folks!",
-                                            color = Color.Gray
-                                        )
+
+                            // Loading more (pagination)
+                            when (pagingItems.loadState.append) {
+                                is LoadState.Loading -> {
+                                    item {
+                                        LoadingItem()
+                                    }
+                                }
+
+                                is LoadState.Error -> {
+                                    item {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            Text(
+                                                text = "Error loading more",
+                                                color = Color.Red,
+                                                modifier = Modifier.padding(bottom = 8.dp)
+                                            )
+                                            Button(onClick = { pagingItems.retry() }) {
+                                                Text("Retry")
+                                            }
+                                        }
+                                    }
+                                }
+
+                                is LoadState.NotLoading -> {
+                                    // No more pages - optionally show end message
+                                    if (pagingItems.loadState.append.endOfPaginationReached && pagingItems.itemCount > 0) {
+                                        item {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(16.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    text = "🎉 That's all folks!",
+                                                    color = Color.Gray
+                                                )
+                                            }
                                     }
                                 }
                             }

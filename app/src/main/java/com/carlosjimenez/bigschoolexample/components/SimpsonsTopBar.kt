@@ -1,6 +1,8 @@
 package com.carlosjimenez.bigschoolexample.components
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
@@ -8,6 +10,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -22,39 +26,80 @@ import com.carlosjimenez.bigschoolexample.ui.theme.BigSchoolExampleTheme
 @Composable
 fun SimpsonsTopBar(
     modifier: Modifier = Modifier,
+    isSearching: Boolean = false,
+    searchQuery: String = "",
+    onSearchQueryChange: (String) -> Unit = {},
     onMenuClick: () -> Unit = {},
     onSearchClick: () -> Unit = {},
+    onSearchClose: () -> Unit = {},
     onGridClick: () -> Unit = {},
 ) {
     TopAppBar(
         modifier = modifier,
         title = {
-            Text(
-                text = "Simpsons Characters",
-                fontWeight = FontWeight.Normal,
-                fontSize = 20.sp,
-            )
+            if (isSearching) {
+                // Search TextField
+                TextField(
+                    value = searchQuery,
+                    onValueChange = onSearchQueryChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = {
+                        Text(
+                            text = "Search characters...",
+                            color = Color.Gray,
+                        )
+                    },
+                    singleLine = true,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        cursorColor = Color.Black,
+                        focusedTextColor = Color.Black,
+                    ),
+                )
+            } else {
+                Text(
+                    text = "Simpsons Characters",
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 20.sp,
+                )
+            }
         },
         navigationIcon = {
-            IconButton(onClick = onMenuClick) {
-                Icon(
-                    imageVector = Icons.Default.Menu,
-                    contentDescription = "Menu",
-                )
+            if (!isSearching) {
+                IconButton(onClick = onMenuClick) {
+                    Icon(
+                        imageVector = Icons.Default.Menu,
+                        contentDescription = "Menu",
+                    )
+                }
             }
         },
         actions = {
-            IconButton(onClick = onSearchClick) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "Search",
-                )
-            }
-            IconButton(onClick = onGridClick) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = "More options",
-                )
+            if (isSearching) {
+                // Close search button
+                IconButton(onClick = onSearchClose) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Close search",
+                    )
+                }
+            } else {
+                // Normal actions
+                IconButton(onClick = onSearchClick) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Search",
+                    )
+                }
+                IconButton(onClick = onGridClick) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = "More options",
+                    )
+                }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(

@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -81,11 +82,21 @@ class MainActivity : ComponentActivity() {
                     ) {
                         // Home Screen
                         composable(Screen.Home.route) {
+                            var isSearching by remember { mutableStateOf(false) }
+                            val searchQuery by viewModel.searchQuery.collectAsState()
+                            
                             Scaffold(
                                 topBar = {
                                     SimpsonsTopBar(
+                                        isSearching = isSearching,
+                                        searchQuery = searchQuery,
+                                        onSearchQueryChange = { viewModel.updateSearchQuery(it) },
                                         onMenuClick = { /* TODO: Handle menu click */ },
-                                        onSearchClick = { /* TODO: Handle search click */ },
+                                        onSearchClick = { isSearching = true },
+                                        onSearchClose = {
+                                            isSearching = false
+                                            viewModel.clearSearch()
+                                        },
                                         onGridClick = { /* TODO: Handle grid click */ },
                                     )
                                 },
@@ -94,6 +105,7 @@ class MainActivity : ComponentActivity() {
                                     viewModel = viewModel,
                                     navController = navController,
                                     modifier = Modifier.padding(padding),
+                                    isSearching = isSearching,
                                 )
                             }
                         }

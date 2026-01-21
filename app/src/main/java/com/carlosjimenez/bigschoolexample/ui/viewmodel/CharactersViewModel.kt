@@ -39,6 +39,9 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
     private val _selectedCategory = MutableStateFlow("all")
     val selectedCategory: StateFlow<String> = _selectedCategory.asStateFlow()
     
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+    
     private val _favoriteIds = MutableStateFlow<Set<String>>(emptySet())
     val favoriteIds: StateFlow<Set<String>> = _favoriteIds.asStateFlow()
     
@@ -72,22 +75,34 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
         .cachedIn(viewModelScope)
 
     /**
-     * Final Paging Flow (updates favorite status reactively)
+     * Final Paging Flow (updates favorite status + search filter reactively)
      * 
      * This is THE MAGIC of Paging 3:
      * - Category changes → reloads data (flatMapLatest)
      * - Favorite changes → only updates isFavorite flag (map, no reload)
+     * - Search changes → filters by name (filter, no reload)
      * - Filters by selected category WITHOUT leaving gaps
      * - Updates favorite status reactively WITHOUT full reload
      */
     val charactersPagingFlow: Flow<PagingData<Character>> = combine(
         basePagingFlow,
-        _favoriteIds
-    ) { pagingData, favorites ->
-        Log.d("CharactersViewModel", "💛 Favorites updated: ${favorites.size} favorites")
-        pagingData.map { character ->
-            character.copy(isFavorite = favorites.contains(character.id))
-        }
+        _favoriteIds,
+        _searchQuery
+    ) { pagingData, favorites, query ->
+        Log.d("CharactersViewModel", "💛 Favorites: ${favorites.size} | 🔍 Search: '$query'")
+        pagingData
+            // Filter by search query
+            .filter { character ->
+                if (query.isBlank()) {
+                    true
+                } else {
+                    character.name.contains(query, ignoreCase = true)
+                }
+            }
+            // Update favorite status
+            .map { character ->
+                character.copy(isFavorite = favorites.contains(character.id))
+            }
     }
 
     init {
@@ -138,6 +153,20 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
      */
     fun setCategory(category: String) {
         _selectedCategory.value = category
+    }
+    
+    /**
+     * Update search query
+     */
+    fun updateSearchQuery(query: String) {
+        _searchQuery.value = query
+    }
+    
+    /**
+     * Clear search query
+     */
+    fun clearSearch() {
+        _searchQuery.value = ""
     }
 
     /**
