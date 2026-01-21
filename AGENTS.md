@@ -2,9 +2,68 @@
 
 This document provides essential information for AI coding agents working in this Android Jetpack Compose codebase.
 
+## 🚨 MANDATORY: Read These Files Before ANY Changes
+
+**YOU MUST READ THESE FILES BEFORE WRITING ANY CODE:**
+
+1. **`RULES.md`** - Non-negotiable rules that MUST NEVER be violated
+2. **`ARCHITECTURE.md`** - Architectural patterns and guidelines for this project
+3. **This file (`AGENTS.md`)** - Practical commands and workflows
+
+**Failure to follow `RULES.md` will result in code rejection.**
+
+---
+
+## ⚠️ CRITICAL: Pre-Change Protocol
+
+**Before making ANY code changes**, you MUST:
+
+1. **Read `RULES.md` completely** - these are STRICT, non-negotiable rules
+2. **Read `ARCHITECTURE.md` completely** - it defines the architectural patterns
+3. **Summarize the key rules** (5-8 bullet points) in your response
+4. **State which package** (`ui`, `data`, `domain`, `model`, `components`) you will modify
+5. **Justify how your solution**:
+   - Maintains lightweight MVVM (UI → ViewModel → Repository → API)
+   - Avoids over-engineering (no unnecessary abstractions)
+   - Follows all rules in `RULES.md`
+6. **Validate against the checklist** (see "Validation Checklist" section below)
+
+**If a user request violates `RULES.md`:**
+- ❌ **DO NOT** blindly implement it
+- ✅ **EXPLAIN** which rule would be violated and WHY
+- ✅ **PROPOSE** a simpler alternative that follows the rules
+- ✅ **ASK** for explicit confirmation if user insists on breaking rules
+
+---
+
+## 📋 Key Rules Summary (from RULES.md)
+
+**Architecture:**
+- ✅ Use **lightweight MVVM**: `ui` (screens + ViewModels) + `data` (repository + API)
+- ✅ UI **NEVER** calls API directly - always through Repository
+- ✅ Use simple UI states: `Loading`, `Success`, `Error`
+- ❌ **NO** Clean Architecture with separate Gradle modules
+- ❌ **NO** heavy DI frameworks unless already set up
+- ❌ **NO** interfaces for single implementations without justification
+- ❌ **NO** over-engineering
+
+**Package Structure:**
+- ✅ `ui/` - Screens, Composables, ViewModels, UI state
+- ✅ `data/` - Repository, API services, DTOs, mappers
+- ✅ `model/` - Shared data models
+- ✅ `components/` - Reusable UI components
+
+**Critical Flow:**
+```
+UI (Composable) → ViewModel → Repository → API Service
+```
+
+**Never skip layers or call API directly from UI!**
+
 ## Project Overview
 
-- **Type:** Native Android Application
+- **Type:** Native Android Application (small, 1-hour scope)
+- **Architecture:** Lightweight MVVM (ui + data layers)
 - **Language:** Kotlin 2.0.21
 - **UI Framework:** Jetpack Compose with Material 3
 - **Build System:** Gradle with Kotlin DSL
@@ -253,9 +312,25 @@ app/src/main/java/com/carlosjimenez/bigschoolexample/
 9. **Follow single activity architecture** with Compose navigation
 10. **Keep composables small and focused** (single responsibility)
 
+## Architecture Validation Checklist
+
+Before submitting changes, verify:
+
+- [ ] Did you read `ARCHITECTURE.md`?
+- [ ] Did you read `RULES.md`?
+- [ ] Are you modifying the correct package (`ui`, `data`, or `domain`)?
+- [ ] Does the UI layer call the repository (not API directly)?
+- [ ] Are you using simple UI states (`Loading`, `Success`, `Error`)?
+- [ ] Did you avoid creating unnecessary abstractions (interfaces with single impl)?
+- [ ] Did you avoid adding new Gradle modules or complex DI?
+- [ ] Is the solution simple enough for a 1-hour project scope?
+
 ## Resources
 
+- **RULES.md** - Strict rules that MUST be followed (READ THIS FIRST!)
+- **ARCHITECTURE.md** - Project architecture rules (READ THIS FIRST!)
 - Kotlin Style Guide: https://kotlinlang.org/docs/coding-conventions.html
 - Compose Guidelines: https://developer.android.com/jetpack/compose/guidelines
 - Material 3: https://m3.material.io/
 - Android Best Practices: https://developer.android.com/topic/architecture
+

@@ -151,6 +151,8 @@ fun CharacterCardPreview() {
         role = "Safety Inspector",
         category = "Nuclear Safety",
         quote = "D'oh!",
+        age = "39 years",
+        status = "Alive",
         isFavorite = false,
     )
 
