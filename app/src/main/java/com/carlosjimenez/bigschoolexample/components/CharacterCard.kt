@@ -77,8 +77,8 @@ fun CharacterCard(
                     AsyncImage(
                         model = character.imageUrl,
                         contentDescription = character.name,
-                        modifier = Modifier.fillMaxWidth(),
-                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit,
                     )
 
                     // Category Badge
