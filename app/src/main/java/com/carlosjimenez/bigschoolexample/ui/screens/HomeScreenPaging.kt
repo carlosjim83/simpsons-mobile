@@ -37,13 +37,6 @@ import com.carlosjimenez.bigschoolexample.ui.ViewMode
 import com.carlosjimenez.bigschoolexample.ui.navigation.Screen
 import com.carlosjimenez.bigschoolexample.ui.viewmodel.CharactersViewModel
 
-/**
- * Home Screen - POWERED BY PAGING 3
- *
- * Displays infinite scrolling list of Simpsons characters
- * Uses AndroidX Paging 3 for professional pagination
- * Includes search functionality and pull-to-refresh
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreenPaging(
@@ -53,13 +46,11 @@ fun HomeScreenPaging(
     isSearching: Boolean = false,
     onSearchActiveChange: (Boolean) -> Unit = {},
 ) {
-    // Collect Paging data
     val pagingItems = viewModel.charactersPagingFlow.collectAsLazyPagingItems()
     val selectedCategory by viewModel.selectedCategory.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val viewMode by viewModel.viewMode.collectAsState()
 
-    // Pull-to-refresh state
     val isRefreshing = pagingItems.loadState.refresh is LoadState.Loading
 
     val categories = listOf(
@@ -74,7 +65,6 @@ fun HomeScreenPaging(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Only show category filters when NOT searching
         if (!isSearching) {
             CategoryFilterChips(
                 categories = categories,
@@ -89,9 +79,7 @@ fun HomeScreenPaging(
             onRefresh = { pagingItems.refresh() },
             modifier = Modifier.fillMaxSize(),
         ) {
-            // Handle different load states
             when {
-                // Initial loading (first page)
                 pagingItems.loadState.refresh is LoadState.Loading -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -110,7 +98,6 @@ fun HomeScreenPaging(
                     }
                 }
 
-                // Initial error
                 pagingItems.loadState.refresh is LoadState.Error -> {
                     val error = (pagingItems.loadState.refresh as LoadState.Error).error
                     Box(
@@ -134,9 +121,7 @@ fun HomeScreenPaging(
                     }
                 }
 
-                // Success - show list
                 else -> {
-                    // Empty state when no results (especially for search)
                     if (pagingItems.itemCount == 0 &&
                         pagingItems.loadState.refresh is LoadState.NotLoading
                     ) {

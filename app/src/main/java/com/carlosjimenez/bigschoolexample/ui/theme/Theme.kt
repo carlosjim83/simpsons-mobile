@@ -16,7 +16,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-// Simpsons Light Color Scheme
 private val SimpsonsLightColorScheme = lightColorScheme(
     primary = SimpsonsYellow,
     onPrimary = SimpsonsBlack,
@@ -44,7 +43,6 @@ private val SimpsonsLightColorScheme = lightColorScheme(
     onError = Color.White,
 )
 
-// Simpsons Dark Color Scheme
 private val SimpsonsDarkColorScheme = darkColorScheme(
     primary = SimpsonsDarkYellow,
     onPrimary = SimpsonsBlack,
@@ -59,13 +57,13 @@ private val SimpsonsDarkColorScheme = darkColorScheme(
     tertiary = SimpsonsDarkBlue,
     onTertiary = SimpsonsBlack,
     
-    background = SimpsonsDarkBackground,  // Casi negro #121212
+    background = SimpsonsDarkBackground,
     onBackground = Color.White,
     
-    surface = SimpsonsDarkSurface,  // Cards más claras #1E1E1E
+    surface = SimpsonsDarkSurface,
     onSurface = Color.White,
     
-    surfaceVariant = SimpsonsDarkGray,  // TopBar/BottomBar #2C2C2C
+    surfaceVariant = SimpsonsDarkGray,
     onSurfaceVariant = Color.White.copy(alpha = 0.7f),
     
     error = Color(0xFFCF6679),
@@ -75,7 +73,6 @@ private val SimpsonsDarkColorScheme = darkColorScheme(
 @Composable
 fun BigSchoolExampleTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color disabled for custom Simpsons theme
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {

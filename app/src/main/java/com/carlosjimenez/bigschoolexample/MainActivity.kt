@@ -60,14 +60,11 @@ class MainActivity : ComponentActivity() {
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = navBackStackEntry?.destination?.route
 
-                // Drawer state
                 val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
                 val scope = rememberCoroutineScope()
 
-                // About dialog state
                 var showAboutDialog by remember { mutableStateOf(false) }
 
-                // Show bottom nav only on Home and Favorites screens
                 val showBottomBar = currentRoute in listOf(
                     Screen.Home.route,
                     Screen.Favorites.route,
@@ -85,7 +82,6 @@ class MainActivity : ComponentActivity() {
                                 showAboutDialog = true
                             },
                             onSettingsClick = {
-                                // TODO: Navigate to settings
                             },
                             onCloseDrawer = {
                                 scope.launch {
@@ -119,7 +115,6 @@ class MainActivity : ComponentActivity() {
                             startDestination = Screen.Home.route,
                             modifier = Modifier.padding(innerPadding),
                         ) {
-                            // Home Screen
                             composable(Screen.Home.route) {
                                 var isSearching by remember { mutableStateOf(false) }
                                 val searchQuery by viewModel.searchQuery.collectAsState()
@@ -155,7 +150,6 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
 
-                            // Favorites Screen
                             composable(Screen.Favorites.route) {
                                 val favoriteCharacters by viewModel.favoriteCharacters.collectAsState()
                                 val viewMode by viewModel.viewMode.collectAsState()
@@ -168,7 +162,7 @@ class MainActivity : ComponentActivity() {
                                                     drawerState.open()
                                                 }
                                             },
-                                            onSearchClick = { /* TODO: Handle search click */ },
+                                            onSearchClick = { },
                                             viewMode = viewMode,
                                             onViewModeToggle = { viewModel.toggleViewMode() },
                                         )
@@ -186,7 +180,6 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
 
-                            // Character Detail Screen
                             composable(Screen.CharacterDetail.route) { backStackEntry ->
                                 val characterId = backStackEntry.arguments?.getString("characterId")
                                 var character by remember {
@@ -200,7 +193,6 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
 
-                                // Load character by ID
                                 LaunchedEffect(characterId) {
                                     if (characterId != null) {
                                         character = viewModel.getCharacterById(characterId)
@@ -227,7 +219,6 @@ class MainActivity : ComponentActivity() {
                                     }
 
                                     else -> {
-                                        // Error: Character not found
                                         Scaffold { innerPadding ->
                                             Column(
                                                 modifier = Modifier
@@ -246,16 +237,15 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         }
-                    }  // End Scaffold
+                    }
 
-                    // About Dialog
                     if (showAboutDialog) {
                         AboutDialog(
                             onDismiss = { showAboutDialog = false }
                         )
                     }
-                }  // End ModalNavigationDrawer
-            }  // End Theme
-        }  // End setContent
-    }  // End onCreate
+                }
+            }
+        }
+    }
 }

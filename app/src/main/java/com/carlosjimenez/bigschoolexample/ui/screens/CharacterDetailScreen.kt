@@ -43,11 +43,6 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.carlosjimenez.bigschoolexample.model.Character
 
-/**
- * Character Detail Screen
- * 
- * Shows full information about a selected character
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CharacterDetailScreen(
@@ -105,7 +100,6 @@ fun CharacterDetailScreen(
                 .verticalScroll(rememberScrollState())
                 .background(MaterialTheme.colorScheme.background),
         ) {
-            // Character Image
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -123,7 +117,6 @@ fun CharacterDetailScreen(
                 )
             }
 
-            // Character Details Card
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -140,15 +133,13 @@ fun CharacterDetailScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    // Name
-                                Text(
+                    Text(
                                     text = character.name,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
 
-                    // Role
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -167,7 +158,6 @@ fun CharacterDetailScreen(
                         )
                     }
 
-                    // Category Badge
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
@@ -182,12 +172,10 @@ fun CharacterDetailScreen(
                         )
                     }
 
-                    // Age and Status
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        // Age
                         if (character.age != null) {
                             Column {
                                 Text(
@@ -204,7 +192,6 @@ fun CharacterDetailScreen(
                             }
                         }
 
-                        // Status
                         Column {
                             Text(
                                 text = "Status",
@@ -216,15 +203,14 @@ fun CharacterDetailScreen(
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (character.status == "Alive") {
-                                    Color(0xFF4CAF50) // Keep green for "Alive"
+                                    Color(0xFF4CAF50)
                                 } else {
-                                    MaterialTheme.colorScheme.error // Use error color for "Dead"
+                                    MaterialTheme.colorScheme.error
                                 },
                             )
                         }
                     }
 
-                    // Quote Section
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "Famous Quote",
