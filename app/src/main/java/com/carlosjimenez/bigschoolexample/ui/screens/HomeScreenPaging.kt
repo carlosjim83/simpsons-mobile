@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,6 +33,7 @@ import androidx.paging.compose.itemKey
 import com.carlosjimenez.bigschoolexample.components.CategoryFilter
 import com.carlosjimenez.bigschoolexample.components.CategoryFilterChips
 import com.carlosjimenez.bigschoolexample.components.CharacterCard
+import com.carlosjimenez.bigschoolexample.components.CharacterCardSkeleton
 import com.carlosjimenez.bigschoolexample.components.LoadingItem
 import com.carlosjimenez.bigschoolexample.ui.ViewMode
 import com.carlosjimenez.bigschoolexample.ui.navigation.Screen
@@ -81,19 +83,30 @@ fun HomeScreenPaging(
         ) {
             when {
                 pagingItems.loadState.refresh is LoadState.Loading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                            Text(
-                                text = "Loading characters...",
-                                modifier = Modifier.padding(top = 16.dp),
-                            )
+                    when (viewMode) {
+                        ViewMode.LIST -> {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp),
+                            ) {
+                                items(6) {
+                                    CharacterCardSkeleton(isCompact = false)
+                                }
+                            }
+                        }
+                        ViewMode.GRID -> {
+                            LazyVerticalGrid(
+                                columns = GridCells.Fixed(2),
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp),
+                            ) {
+                                items(6) {
+                                    CharacterCardSkeleton(isCompact = true)
+                                }
+                            }
                         }
                     }
                 }

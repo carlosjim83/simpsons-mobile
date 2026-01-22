@@ -8,7 +8,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
 import com.carlosjimenez.bigschoolexample.ui.ViewMode
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
 
 /**
  * Repository for UI preferences
@@ -74,5 +76,14 @@ class PreferencesRepository(private val context: Context) {
         context.dataStore.edit { preferences ->
             preferences[IS_DARK_MODE] = isDark
         }
+    }
+    
+    fun getDarkModeBlocking(): Boolean = runBlocking {
+        context.dataStore.data.first()[IS_DARK_MODE] ?: false
+    }
+    
+    fun getViewModeBlocking(): ViewMode = runBlocking {
+        val isGrid = context.dataStore.data.first()[VIEW_MODE_IS_GRID] ?: false
+        if (isGrid) ViewMode.GRID else ViewMode.LIST
     }
 }

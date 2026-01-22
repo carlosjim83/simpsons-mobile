@@ -44,6 +44,7 @@ import com.carlosjimenez.bigschoolexample.ui.screens.HomeScreenPaging
 import com.carlosjimenez.bigschoolexample.ui.theme.BigSchoolExampleTheme
 import com.carlosjimenez.bigschoolexample.ui.viewmodel.CharactersViewModel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
 
@@ -52,6 +53,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        
+        viewModel.loadPreferencesBlocking()
+        
         setContent {
             val isDarkMode by viewModel.isDarkMode.collectAsState()
             

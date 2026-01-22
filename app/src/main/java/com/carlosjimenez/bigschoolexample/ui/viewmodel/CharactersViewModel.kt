@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 /**
  * ViewModel for Home Screen - POWERED BY PAGING 3
@@ -59,19 +60,23 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
     val viewMode: StateFlow<ViewMode> = preferencesRepository.viewModeFlow
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
+            started = SharingStarted.Eagerly,
             initialValue = ViewMode.LIST
         )
     
-    /**
-     * Dark mode state from DataStore
-     */
     val isDarkMode: StateFlow<Boolean> = preferencesRepository.isDarkModeFlow
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
+            started = SharingStarted.Eagerly,
             initialValue = false
         )
+
+    fun loadPreferencesBlocking() {
+        runBlocking {
+            val darkMode = preferencesRepository.getDarkModeBlocking()
+            val view = preferencesRepository.getViewModeBlocking()
+        }
+    }
 
     /**
      * Base Paging Flow (reloads when category changes)
@@ -134,25 +139,15 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
         observeFavorites()
     }
     
-    /**
-     * Observe favorites from DataStore
-     * 
-     * When favorites change, the map() above will automatically
-     * update the favorite status of characters
-     */
     private fun observeFavorites() {
         viewModelScope.launch {
             favoritesRepository.favoritesFlow.collect { favorites ->
                 _favoriteIds.value = favorites
-                // Load favorite characters for Favorites screen
                 loadFavoriteCharacters()
             }
         }
     }
     
-    /**
-     * Load favorite characters by IDs
-     */
     private fun loadFavoriteCharacters() {
         viewModelScope.launch {
             val favoriteIds = _favoriteIds.value.toList()
