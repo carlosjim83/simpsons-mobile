@@ -27,7 +27,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -44,7 +43,6 @@ import com.carlosjimenez.bigschoolexample.ui.screens.HomeScreenPaging
 import com.carlosjimenez.bigschoolexample.ui.theme.BigSchoolExampleTheme
 import com.carlosjimenez.bigschoolexample.ui.viewmodel.CharactersViewModel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
 
@@ -53,12 +51,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        
+
         viewModel.loadPreferencesBlocking()
-        
+
         setContent {
             val isDarkMode by viewModel.isDarkMode.collectAsState()
-            
+
             BigSchoolExampleTheme(darkTheme = isDarkMode) {
                 val navController = rememberNavController()
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -83,7 +81,6 @@ class MainActivity : ComponentActivity() {
                                 viewModel.toggleDarkMode()
                             },
                             onAboutClick = {
-                                showAboutDialog = true
                             },
                             onCloseDrawer = {
                                 scope.launch {
@@ -133,9 +130,8 @@ class MainActivity : ComponentActivity() {
                                                     drawerState.open()
                                                 }
                                             },
-                                            onSearchClick = { isSearching = true },
+                                            onSearchClick = { },
                                             onSearchClose = {
-                                                isSearching = false
                                                 viewModel.clearSearch()
                                             },
                                             viewMode = viewMode,
@@ -185,12 +181,12 @@ class MainActivity : ComponentActivity() {
                             composable(Screen.CharacterDetail.route) { backStackEntry ->
                                 val characterId = backStackEntry.arguments?.getString("characterId")
                                 var character by remember {
-                                    androidx.compose.runtime.mutableStateOf<Character?>(
+                                    mutableStateOf<Character?>(
                                         null
                                     )
                                 }
                                 var isLoading by remember {
-                                    androidx.compose.runtime.mutableStateOf(
+                                    mutableStateOf(
                                         true
                                     )
                                 }
@@ -243,7 +239,7 @@ class MainActivity : ComponentActivity() {
 
                     if (showAboutDialog) {
                         AboutDialog(
-                            onDismiss = { showAboutDialog = false }
+                            onDismiss = { }
                         )
                     }
                 }
