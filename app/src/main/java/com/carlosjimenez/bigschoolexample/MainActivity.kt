@@ -180,18 +180,11 @@ class MainActivity : ComponentActivity() {
 
                             composable(Screen.CharacterDetail.route) { backStackEntry ->
                                 val characterId = backStackEntry.arguments?.getString("characterId")
-                                var character by remember {
-                                    mutableStateOf<Character?>(
-                                        null
-                                    )
-                                }
-                                var isLoading by remember {
-                                    mutableStateOf(
-                                        true
-                                    )
-                                }
+                                var character by remember { mutableStateOf<Character?>(null) }
+                                var isLoading by remember { mutableStateOf(true) }
+                                val favoriteIds by viewModel.favoriteIds.collectAsState()
 
-                                LaunchedEffect(characterId) {
+                                LaunchedEffect(characterId, favoriteIds) {
                                     if (characterId != null) {
                                         character = viewModel.getCharacterById(characterId)
                                         isLoading = false
