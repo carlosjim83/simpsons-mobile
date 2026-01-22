@@ -33,7 +33,7 @@ fun CharacterCardSkeleton(
             modifier.fillMaxWidth()
         },
         shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -103,11 +103,11 @@ fun CharacterCardSkeleton(
 
             Box(
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
+                    .align(Alignment.BottomStart)
                     .padding(8.dp)
-                    .width(if (isCompact) 40.dp else 50.dp)
-                    .height(if (isCompact) 16.dp else 20.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .width(if (isCompact) 60.dp else 70.dp)
+                    .height(if (isCompact) 20.dp else 24.dp)
+                    .clip(RoundedCornerShape(12.dp))
                     .shimmer()
             )
         }
