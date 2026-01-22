@@ -129,9 +129,10 @@ app/src/main/java/com/carlosjimenez/bigschoolexample/
 │       ├── Theme.kt                        # Material 3 theme
 │       └── Type.kt                         # Typography
 ├── data/
-│   ├── network/
-│   │   ├── SimpsonsApiService.kt           # Retrofit API interface
-│   │   └── ConnectivityObserver.kt         # Network status observer
+│   ├── api/
+│   │   ├── SimpsonsApi.kt                  # Retrofit API interface
+│   │   ├── SimpsonsApiService.kt           # API client setup
+│   │   └── SimpsonsApiModels.kt            # DTOs and responses
 │   ├── paging/
 │   │   └── CharactersPagingSource.kt       # Paging 3 source
 │   └── repository/
@@ -217,13 +218,15 @@ app/src/main/java/com/carlosjimenez/bigschoolexample/
 
 ## 🌐 API
 
-This app uses **[The Simpsons Quote API](https://thesimpsonsquoteapi.glitch.me/)**
+This app uses **[The Simpsons API](https://thesimpsonsapi.com/)**
 
-- **Base URL**: `https://thesimpsonsquoteapi.glitch.me/`
+- **Base URL**: `https://thesimpsonsapi.com/api/`
+- **CDN URL**: `https://cdn.thesimpsonsapi.com/`
 - **Endpoints**:
-  - `GET /characters?count=20&page=X` - Paginated characters
+  - `GET /characters?page=X` - Paginated characters (20/page)
   - `GET /characters/:id` - Single character details
 - **Total Characters**: 1,182+
+- **Image Format**: WebP (500px portraits)
 - **Rate Limits**: None (public API)
 
 ---
