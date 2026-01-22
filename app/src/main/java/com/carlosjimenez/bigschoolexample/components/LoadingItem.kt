@@ -14,11 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * Loading indicator for pagination
- * 
- * Shows at the bottom of the list when loading more items
- */
 @Composable
 fun LoadingItem(
     modifier: Modifier = Modifier,

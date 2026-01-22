@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,17 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * App Drawer Content
- * 
- * Navigation drawer with settings and info
- */
 @Composable
 fun AppDrawerContent(
     isDarkMode: Boolean,
     onDarkModeToggle: () -> Unit,
     onAboutClick: () -> Unit,
-    onSettingsClick: () -> Unit,
     onCloseDrawer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -44,11 +37,10 @@ fun AppDrawerContent(
         modifier = modifier.width(300.dp),
         drawerContainerColor = MaterialTheme.colorScheme.surface,
     ) {
-        // Header
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.primary)  // Simpsons yellow / dark yellow
+                .background(MaterialTheme.colorScheme.primary)
                 .padding(24.dp)
         ) {
             Text(
@@ -71,7 +63,6 @@ fun AppDrawerContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Dark Mode Toggle
         NavigationDrawerItem(
             label = {
                 Text(
@@ -81,7 +72,7 @@ fun AppDrawerContent(
                 )
             },
             selected = false,
-            onClick = { /* No op - handled by switch */ },
+            onClick = { },
             badge = {
                 Switch(
                     checked = isDarkMode,
@@ -98,39 +89,13 @@ fun AppDrawerContent(
             ),
         )
 
+        Spacer(modifier = Modifier.weight(1f))
+
         HorizontalDivider(
             modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
         )
 
-        // Settings
-        NavigationDrawerItem(
-            label = {
-                Text(
-                    text = "Settings",
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            },
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = "Settings",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-            selected = false,
-            onClick = {
-                onSettingsClick()
-                onCloseDrawer()
-            },
-            modifier = Modifier.padding(horizontal = 12.dp),
-            colors = NavigationDrawerItemDefaults.colors(
-                unselectedContainerColor = Color.Transparent,
-            ),
-        )
-
-        // About
         NavigationDrawerItem(
             label = {
                 Text(
@@ -157,9 +122,6 @@ fun AppDrawerContent(
             ),
         )
 
-        Spacer(modifier = Modifier.weight(1f))
-
-        // Footer
         Text(
             text = "Made with ❤️ for learning",
             fontSize = 12.sp,

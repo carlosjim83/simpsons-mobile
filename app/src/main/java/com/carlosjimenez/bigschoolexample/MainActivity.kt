@@ -81,8 +81,6 @@ class MainActivity : ComponentActivity() {
                             onAboutClick = {
                                 showAboutDialog = true
                             },
-                            onSettingsClick = {
-                            },
                             onCloseDrawer = {
                                 scope.launch {
                                     drawerState.close()
