@@ -14,8 +14,10 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -70,7 +72,7 @@ fun HomeScreenPaging(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         // Only show category filters when NOT searching
         if (!isSearching) {
@@ -99,7 +101,7 @@ fun HomeScreenPaging(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            CircularProgressIndicator(color = Color(0xFFFDD835))
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                             Text(
                                 text = "Loading characters...",
                                 modifier = Modifier.padding(top = 16.dp),
@@ -122,7 +124,7 @@ fun HomeScreenPaging(
                         ) {
                             Text(
                                 text = "Error: ${error.message}",
-                                color = Color.Red,
+                                color = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.padding(bottom = 16.dp),
                             )
                             Button(onClick = { pagingItems.retry() }) {
@@ -152,7 +154,7 @@ fun HomeScreenPaging(
                                     } else {
                                         "No characters available"
                                     },
-                                    color = Color.Gray,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(16.dp),
                                 )
                             }
@@ -206,7 +208,7 @@ fun HomeScreenPaging(
                                                 ) {
                                                     Text(
                                                         text = "Error loading more",
-                                                        color = Color.Red,
+                                                        color = MaterialTheme.colorScheme.error,
                                                         modifier = Modifier.padding(bottom = 8.dp)
                                                     )
                                                     Button(onClick = { pagingItems.retry() }) {
@@ -227,7 +229,7 @@ fun HomeScreenPaging(
                                                     ) {
                                                         Text(
                                                             text = "🎉 That's all folks!",
-                                                            color = Color.Gray
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
                                                     }
                                                 }
@@ -286,7 +288,7 @@ fun HomeScreenPaging(
                                                 ) {
                                                     Text(
                                                         text = "Error loading more",
-                                                        color = Color.Red,
+                                                        color = MaterialTheme.colorScheme.error,
                                                         modifier = Modifier.padding(bottom = 8.dp)
                                                     )
                                                     Button(onClick = { pagingItems.retry() }) {
@@ -307,7 +309,7 @@ fun HomeScreenPaging(
                                                     ) {
                                                         Text(
                                                             text = "🎉 That's all folks!",
-                                                            color = Color.Gray
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
                                                     }
                                                 }

@@ -81,12 +81,19 @@ fun CharacterDetailScreen(
                             } else {
                                 "Add to favorites"
                             },
-                            tint = if (character.isFavorite) Color.Red else Color.Gray,
+                            tint = if (character.isFavorite) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFFFDD835),
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
             )
         },
@@ -96,14 +103,14 @@ fun CharacterDetailScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .background(Color.White),
+                .background(MaterialTheme.colorScheme.background),
         ) {
             // Character Image
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(400.dp)
-                    .background(Color(0xFFFDD835)),
+                    .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center,
             ) {
                 AsyncImage(
@@ -123,7 +130,7 @@ fun CharacterDetailScreen(
                     .padding(16.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.surface,
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
             ) {
@@ -134,12 +141,12 @@ fun CharacterDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     // Name
-                    Text(
-                        text = character.name,
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black,
-                    )
+                                Text(
+                                    text = character.name,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
 
                     // Role
                     Row(
@@ -149,13 +156,13 @@ fun CharacterDetailScreen(
                             modifier = Modifier
                                 .size(8.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF1976D2)),
+                                .background(MaterialTheme.colorScheme.secondary),
                         )
                         Spacer(modifier = Modifier.size(8.dp))
                         Text(
                             text = character.role,
                             fontSize = 16.sp,
-                            color = Color(0xFF1976D2),
+                            color = MaterialTheme.colorScheme.secondary,
                             fontWeight = FontWeight.Medium,
                         )
                     }
@@ -164,14 +171,14 @@ fun CharacterDetailScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFFFDD835))
+                            .background(MaterialTheme.colorScheme.primary)
                             .padding(horizontal = 12.dp, vertical = 6.dp),
                     ) {
                         Text(
                             text = character.category,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.Black,
+                            color = MaterialTheme.colorScheme.onPrimary,
                         )
                     }
 
@@ -186,13 +193,13 @@ fun CharacterDetailScreen(
                                 Text(
                                     text = "Age",
                                     fontSize = 12.sp,
-                                    color = Color.Gray,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 Text(
                                     text = character.age,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = Color.Black,
+                        color = MaterialTheme.colorScheme.onSurface,
                                 )
                             }
                         }
@@ -202,16 +209,16 @@ fun CharacterDetailScreen(
                             Text(
                                 text = "Status",
                                 fontSize = 12.sp,
-                                color = Color.Gray,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
                                 text = character.status,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (character.status == "Alive") {
-                                    Color(0xFF4CAF50)
+                                    Color(0xFF4CAF50) // Keep green for "Alive"
                                 } else {
-                                    Color(0xFFF44336)
+                                    MaterialTheme.colorScheme.error // Use error color for "Dead"
                                 },
                             )
                         }
@@ -223,20 +230,20 @@ fun CharacterDetailScreen(
                         text = "Famous Quote",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.Black,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFFF5F5F5))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .padding(12.dp),
                     ) {
                         Text(
                             text = "\"${character.quote}\"",
                             fontSize = 16.sp,
                             fontStyle = FontStyle.Italic,
-                            color = Color.DarkGray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 5,
                             overflow = TextOverflow.Ellipsis,
                         )

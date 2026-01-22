@@ -4,6 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -43,19 +46,32 @@ fun CharacterCard(
 ) {
     Card(
         onClick = onCardClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = if (isCompact) {
+            modifier
+                .fillMaxWidth()
+                .aspectRatio(0.7f)  // Portrait ratio (width:height = 7:10)
+        } else {
+            modifier.fillMaxWidth()
+        },
         shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
-        Box {
-            Column {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize()) {
                 // Character Image
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(if (isCompact) 180.dp else 280.dp)
-                        .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
+                    modifier = if (isCompact) {
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f)  // Takes available space
+                            .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+                    } else {
+                        Modifier
+                            .fillMaxWidth()
+                            .height(280.dp)
+                            .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+                    },
                 ) {
                     AsyncImage(
                         model = character.imageUrl,

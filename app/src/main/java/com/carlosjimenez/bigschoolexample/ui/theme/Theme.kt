@@ -59,13 +59,13 @@ private val SimpsonsDarkColorScheme = darkColorScheme(
     tertiary = SimpsonsDarkBlue,
     onTertiary = SimpsonsBlack,
     
-    background = SimpsonsDarkBackground,
+    background = SimpsonsDarkBackground,  // Casi negro #121212
     onBackground = Color.White,
     
-    surface = SimpsonsDarkSurface,
+    surface = SimpsonsDarkSurface,  // Cards más claras #1E1E1E
     onSurface = Color.White,
     
-    surfaceVariant = SimpsonsDarkGray,
+    surfaceVariant = SimpsonsDarkGray,  // TopBar/BottomBar #2C2C2C
     onSurfaceVariant = Color.White.copy(alpha = 0.7f),
     
     error = Color(0xFFCF6679),
@@ -92,6 +92,7 @@ fun BigSchoolExampleTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
+            @Suppress("DEPRECATION")
             window.statusBarColor = colorScheme.background.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
         }
